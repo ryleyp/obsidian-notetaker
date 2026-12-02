@@ -24,7 +24,7 @@ import NoteComparisonPanel from "@/components/NoteComparisonPanel";
 import DraftRestoreList from "@/components/DraftRestoreList";
 import { looksSpeakerLabeled } from "@/lib/speakers";
 import { detectAccount } from "@/lib/accounts";
-import { defaultReviewModel, estimateUsage, FAST_MODEL, modelDisplayName, resolveAutoModel } from "@/lib/models";
+import { AUTO_MODEL, defaultReviewModel, estimateUsage, modelDisplayName, resolveAutoModel } from "@/lib/models";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { useSpeakerDetection } from "@/hooks/useSpeakerDetection";
 import { useSanitizeReview } from "@/hooks/useSanitizeReview";
@@ -53,7 +53,7 @@ export default function Home() {
   const [selectedFolder, setSelectedFolder] = useState("");
   const [updateExisting, setUpdateExisting] = useState(false);
   const [existingNote, setExistingNote] = useState(null);
-  const [model, setModel] = useState(FAST_MODEL);
+  const [model, setModel] = useState(AUTO_MODEL);
   const [runMode, setRunMode] = useState("quick");
   // null = "follow the primary model's usual alternate provider"; once the
   // CSM picks a reviewer explicitly, that choice sticks even if the primary
@@ -88,7 +88,7 @@ export default function Home() {
     applySettingsPatch,
   } = useAppSettings({
     onSettingsSaved: (nextSettings) => {
-      setModel(nextSettings.model || FAST_MODEL);
+      setModel(nextSettings.model || AUTO_MODEL);
       setSelectedFolder("");
       setExistingNote(null);
     },

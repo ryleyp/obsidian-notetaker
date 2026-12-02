@@ -4,7 +4,7 @@ import { useState } from "react";
 import ModelPicker from "@/components/ModelPicker";
 import SanitizeReview from "@/components/SanitizeReview";
 import { apiFetch } from "@/lib/apiClient";
-import { calcCost, FAST_MODEL, formatCost } from "@/lib/models";
+import { AUTO_MODEL, calcCost, formatCost } from "@/lib/models";
 import { aliasesFromReplacements, knownPrivacyEntities } from "@/lib/privacy";
 import { applyCorrections, applyReplacements, correctionFromRestoredItem } from "@/lib/sanitize";
 import { planPrivacyReview, recordPrivacyDecisions } from "@/lib/privacyDecisions";
@@ -32,7 +32,7 @@ export default function StatusUpdatePanel({
   const [priorUpdate, setPriorUpdate] = useState("");
   const [includeRisk, setIncludeRisk] = useState(true);
   const [includeNextStep, setIncludeNextStep] = useState(true);
-  const [model, setModel] = useState(settings.model || FAST_MODEL);
+  const [model, setModel] = useState(settings.model || AUTO_MODEL);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");

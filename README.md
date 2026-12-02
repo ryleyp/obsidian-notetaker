@@ -1,6 +1,6 @@
 # Obsidian Meeting Notes
 
-A local web app that turns meeting transcripts into structured Obsidian notes using Claude. Pick Haiku, Sonnet, or Opus per run; Opus is the default.
+A local web app that turns meeting transcripts into structured Obsidian notes using Claude. Pick Haiku, Sonnet, or Opus per run; Auto is the default. Auto writes notes with Sonnet and sends quick helper steps (privacy checks, speaker detection, cleanup) to Haiku. Choose Opus for hard transcripts.
 
 ## What it does
 

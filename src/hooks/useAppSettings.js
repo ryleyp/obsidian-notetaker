@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { DEFAULT_ACCOUNTS } from "@/lib/accounts";
 import { mergeFileConfigIntoSettings } from "@/lib/settings";
 import { apiFetch, approveLocalPaths } from "@/lib/apiClient";
+import { AUTO_MODEL } from "@/lib/models";
 
 const BROWSER_KEY = "obsidian-notes-settings";
 const API_KEY_KEY = "obsidian-notes-api-key";
@@ -79,6 +80,13 @@ export function useAppSettings({ onSettingsSaved } = {}) {
       const stored = localStorage.getItem(BROWSER_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
+        // One-time move from Opus to Auto when Auto became the default.
+        // Runs once: picking Opus again afterwards is kept.
+        if (!parsed.autoDefaultApplied) {
+          if (typeof parsed.model === "string" && parsed.model.startsWith("claude-opus-")) parsed.model = AUTO_MODEL;
+          parsed.autoDefaultApplied = true;
+          localStorage.setItem(BROWSER_KEY, JSON.stringify(parsed));
+        }
         // Migration: some earlier builds kept the key in sessionStorage only.
         const sessionApiKey = sessionStorage.getItem(API_KEY_KEY) || "";
         base = { ...EMPTY_SETTINGS, ...parsed, apiKey: parsed.apiKey || sessionApiKey };
@@ -128,7 +136,7 @@ export function useAppSettings({ onSettingsSaved } = {}) {
   }
 
   async function saveSettings(newSettings) {
-    const merged = { replacements: [], ...newSettings };
+    const merged = { replacements: [], ...newSettings, autoDefaultApplied: true };
     try {
       await approveLocalPaths(merged);
       setSettings(merged);

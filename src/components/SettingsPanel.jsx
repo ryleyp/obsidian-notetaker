@@ -7,6 +7,7 @@ import { parseTodoistProjectId } from "@/lib/todoist";
 import { goalsToText, parseGoalsText } from "@/lib/goals";
 import { EXAMPLE_TRANSCRIPTS_PATH, EXAMPLE_VAULT_PATH } from "@/lib/hostPlatform";
 import ModelPicker from "@/components/ModelPicker";
+import { AUTO_MODEL } from "@/lib/models";
 import { IGNORE, normalizePrivacyDecisions, removePrivacyDecision } from "@/lib/privacyDecisions";
 
 const CONFIG_VERSION = 1;
@@ -43,7 +44,7 @@ export default function SettingsPanel({ settings, onSave, onClose }) {
     // Goals are edited as pasted text and parsed on save, so a review
     // document can be dropped in whole.
     goalsText: goalsToText(settings.goals || []),
-    model: settings.model || "claude-haiku-4-5",
+    model: settings.model || AUTO_MODEL,
     replacements: settings.replacements || [],
     privacyDecisions: normalizePrivacyDecisions(settings.privacyDecisions),
     corrections: settings.corrections || [],

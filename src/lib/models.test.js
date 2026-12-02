@@ -99,7 +99,7 @@ describe("firstTextBlock", () => {
 
 describe("model capability lookups", () => {
   it("exposes the current Claude 5 defaults", () => {
-    expect(DEFAULT_MODEL).toBe("claude-opus-5");
+    expect(DEFAULT_MODEL).toBe("claude-sonnet-5");
     expect(contextLimit("claude-opus-5")).toBe(1_000_000);
     expect(contextLimit("claude-sonnet-5")).toBe(1_000_000);
     expect(contextLimit("claude-haiku-4-5")).toBe(200_000);
