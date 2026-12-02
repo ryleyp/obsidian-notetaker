@@ -38,7 +38,7 @@ const MODELS = {
   "claude-sonnet-4-6": { context: 1_000_000, maxOutput: 16_000, input: 3.0, output: 15.0, label: "Sonnet 4.6" },
 };
 
-export const DEFAULT_MODEL = "claude-opus-5";
+export const DEFAULT_MODEL = "claude-sonnet-5";
 export const OPENAI_MODEL = "gpt-5.6-terra";
 export const AUTO_MODEL = "auto";
 export const isOpenAIModel = (model) => typeof model === "string" && model.startsWith("gpt-");

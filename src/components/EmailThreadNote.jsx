@@ -23,7 +23,7 @@ import { buildThreadScanText } from "@/lib/threadScan";
 import { appendToThread } from "@/lib/chatScreenshots";
 import { apiFetch } from "@/lib/apiClient";
 import { stripThreadNoise } from "@/lib/emailThreads";
-import { FAST_MODEL, calcCost, formatCost } from "@/lib/models";
+import { AUTO_MODEL, calcCost, formatCost } from "@/lib/models";
 import { accountForEmailDomains, detectAccount, folderForAccount, matchVaultFolder } from "@/lib/accounts";
 import { closeTodoistTasks, completeTodoistTasks, previewTodoistCompletions, pushTodoistTasks, todoistConfigured, todoistLabelForNote } from "@/lib/todoist";
 import { parseResponseNeeded } from "@/lib/emailFollowUp";
@@ -71,7 +71,7 @@ export default function EmailThreadNote({ settings, onSettingsPatch, onSettingsC
   const [selectedFolder, setSelectedFolder] = useState("");
   // Mounted only when the Email tab opens, so saved settings have hydrated:
   // the default model applies here the same as on every other tab.
-  const [model, setModel] = useState(settings.model || FAST_MODEL);
+  const [model, setModel] = useState(settings.model || AUTO_MODEL);
   const [pendingReview, setPendingReview] = useState(null);
   // Replacements for terms decided in an earlier review, for this run only,
   // and the counts shown beside them.
