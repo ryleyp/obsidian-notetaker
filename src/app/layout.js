@@ -2,7 +2,14 @@ import "./globals.css";
 
 export const metadata = {
   title: "Obsidian Meeting Notes",
-  description: "AI-powered meeting notes for your Obsidian vault",
+  description: "Turn meeting transcripts into structured notes in your Obsidian vault",
+};
+
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#16161a" },
+  ],
 };
 
 const themeScript = `

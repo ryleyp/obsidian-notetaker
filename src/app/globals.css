@@ -2,78 +2,176 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Calm, paper-and-ink interface after Notion's system: white canvas, warm
+   neutral surfaces, hairline borders, one deep green action color. */
+
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 40 6% 11%;
+    color-scheme: light;
   }
+  .dark { color-scheme: dark; }
+
+  html { -webkit-tap-highlight-color: transparent; }
 
   body {
-    @apply bg-gray-50 text-gray-900 antialiased;
+    @apply bg-white text-gray-900 antialiased;
+    font-feature-settings: "cv11", "ss01";
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3 { text-wrap: balance; }
+
+  :focus-visible {
+    outline: 2px solid #18af7c;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
+  /* Buttons share an 8px radius and a 36px height; size is the only variant. */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-obsidian-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-obsidian-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-obsidian-600 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-obsidian-800 px-4 py-2 text-sm font-medium text-white transition-colors duration-150 ease-calm hover:bg-obsidian-700 active:bg-obsidian-900 disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 transition-colors hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-800 ring-1 ring-inset ring-hairline-strong transition-colors duration-150 ease-calm hover:bg-paper-surface disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-2 py-1 text-sm font-medium text-gray-600 transition-colors duration-150 ease-calm hover:bg-paper-hover hover:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  /* Kept for screens outside the meeting flow; reads as the primary action. */
   .btn-success {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply btn-primary;
   }
 
   .card {
-    @apply rounded-xl bg-white shadow-sm ring-1 ring-gray-200;
+    @apply rounded-xl bg-white ring-1 ring-hairline;
+  }
+
+  .panel {
+    @apply rounded-xl border border-hairline bg-white;
+  }
+
+  .subpanel {
+    @apply rounded-lg border border-hairline bg-paper-warm;
   }
 
   .input {
-    @apply block w-full rounded-lg border-0 py-2 px-3 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-obsidian-600 sm:text-sm;
+    @apply block w-full rounded-lg border-0 bg-white py-2 px-3 text-gray-900 ring-1 ring-inset ring-hairline-strong placeholder:text-gray-400 transition-shadow duration-150 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-obsidian-400 sm:text-sm;
   }
 
   .label {
-    @apply block text-sm font-medium text-gray-700 mb-1;
+    @apply block text-sm font-medium text-gray-800 mb-1.5;
+  }
+
+  .hint {
+    @apply text-sm text-gray-500;
   }
 
   .section-header {
     @apply text-base font-semibold text-gray-900 mb-4;
   }
+
+  .step-number {
+    @apply flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-hairline-strong bg-white text-xs font-medium text-gray-600 tabular-nums;
+  }
+
+  /* Segmented control: a quiet track with a raised white selection. */
+  .segmented {
+    @apply inline-flex rounded-lg border border-hairline bg-paper-surface p-0.5;
+  }
+  .segmented-item {
+    @apply rounded-md px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors duration-150 ease-calm hover:text-gray-900;
+  }
+  .segmented-item[aria-pressed="true"],
+  .segmented-item[aria-selected="true"] {
+    @apply bg-white text-gray-900 shadow-[0_1px_2px_rgba(15,15,15,0.08)] ring-1 ring-hairline;
+  }
+
+  .nav-item {
+    @apply whitespace-nowrap rounded-md px-2 py-1.5 text-sm text-gray-600 transition-colors duration-150 ease-calm hover:bg-paper-hover hover:text-gray-900;
+  }
+  .nav-item[aria-current="page"] {
+    @apply bg-paper-surface font-medium text-gray-900;
+  }
+
+  /* The destination path, shown the same way everywhere it appears. */
+  .path-crumb {
+    @apply inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-hairline bg-paper-warm px-2 py-1 text-sm text-gray-800;
+  }
+
+  .dropzone {
+    @apply rounded-xl border border-dashed border-hairline-strong transition-colors duration-150 ease-calm;
+  }
+
+  .notice {
+    @apply rounded-lg border border-hairline bg-paper-warm px-4 py-3 text-sm text-gray-700;
+  }
+
+  .tag-chip {
+    @apply inline-flex items-center rounded-md bg-paper-surface px-1.5 py-0.5 text-xs font-medium text-gray-600;
+  }
+
+  .link {
+    @apply font-medium text-obsidian-700 underline decoration-obsidian-200 underline-offset-2 hover:decoration-obsidian-600;
+  }
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  @apply bg-gray-100 rounded;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-gray-300 rounded hover:bg-gray-400;
+  @apply bg-gray-200 rounded-full hover:bg-gray-300;
 }
 
-/* Markdown preview styles */
-.markdown-preview h1 { @apply text-2xl font-bold text-gray-900 mb-4 mt-6 first:mt-0; }
-.markdown-preview h2 { @apply text-lg font-semibold mb-3 mt-5 pb-1 border-b border-gray-100; color: #BE5103; }
-.markdown-preview h3 { @apply text-base font-semibold text-gray-800 mb-2 mt-4; }
-.markdown-preview p { @apply text-gray-700 mb-3 leading-relaxed; }
-.markdown-preview ul { @apply list-disc list-inside space-y-1 mb-3 text-gray-700; }
-.markdown-preview ol { @apply list-decimal list-inside space-y-1 mb-3 text-gray-700; }
-.markdown-preview li { @apply leading-relaxed; }
-.markdown-preview li > ul { @apply ml-4 mt-1; }
+/* Markdown preview: set like a page of a notebook. Headings in ink, a
+   hairline under each section, no colored headings. */
+.markdown-preview { @apply text-[15px] leading-7 text-gray-800; }
+.markdown-preview h1 { @apply text-2xl font-semibold text-gray-900 mb-3 mt-2 first:mt-0 leading-tight; }
+.markdown-preview h2 { @apply text-lg font-semibold text-gray-900 mb-2 mt-8 pb-1.5 border-b border-hairline; }
+.markdown-preview h3 { @apply text-base font-semibold text-gray-900 mb-2 mt-5; }
+.markdown-preview p { @apply text-gray-800 mb-3; }
+.markdown-preview ul { @apply list-disc pl-5 space-y-1 mb-3 text-gray-800 marker:text-gray-400; }
+.markdown-preview ol { @apply list-decimal pl-5 space-y-1 mb-3 text-gray-800 marker:text-gray-500; }
+.markdown-preview li > ul { @apply mt-1; }
+.markdown-preview li:has(> input[type="checkbox"]) { @apply list-none -ml-5; }
 .markdown-preview strong { @apply font-semibold text-gray-900; }
 .markdown-preview a { @apply text-obsidian-700 underline underline-offset-2; }
-.markdown-preview hr { @apply my-4 border-gray-200; }
-.markdown-preview pre { @apply bg-gray-50 rounded-lg p-3 text-sm font-mono mb-3 overflow-x-auto; }
-.markdown-preview code { @apply bg-gray-100 px-1 py-0.5 rounded text-sm font-mono; }
-.markdown-preview blockquote { @apply pl-4 italic text-gray-600 my-3; border-left: 4px solid #FFCE1B; }
+.markdown-preview hr { @apply my-6 border-hairline; }
+.markdown-preview pre { @apply bg-paper-surface rounded-lg p-3 text-sm font-mono mb-3 overflow-x-auto; }
+.markdown-preview code { @apply bg-paper-surface px-1 py-0.5 rounded text-[0.85em] font-mono text-gray-800; }
+.markdown-preview blockquote { @apply pl-4 text-gray-600 my-3 border-l-[3px] border-hairline-strong; }
 .markdown-preview table { @apply mb-4 w-full border-collapse text-sm; }
-.markdown-preview th { @apply border border-gray-200 bg-gray-50 px-2 py-1 text-left font-semibold text-gray-800; }
-.markdown-preview td { @apply border border-gray-200 px-2 py-1 text-gray-700; }
-.markdown-preview input[type="checkbox"] { @apply mr-2 align-middle; }
+.markdown-preview th { @apply border border-hairline bg-paper-warm px-2 py-1 text-left font-semibold text-gray-800; }
+.markdown-preview td { @apply border border-hairline px-2 py-1 text-gray-700; }
+.markdown-preview input[type="checkbox"] { @apply mr-2 align-middle accent-obsidian-600; }
+
+/* Indeterminate progress sheen for the writing step. Off for reduced motion. */
+@keyframes progress-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+.progress-indeterminate { animation: progress-slide 1.6s cubic-bezier(0.2, 0, 0, 1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .progress-indeterminate { animation: none; transform: none; width: 100% !important; opacity: 0.35; }
+}
 
 /* ============================================================
    DARK MODE
@@ -102,7 +200,7 @@
 
 /* Markdown preview */
 .dark .markdown-preview h1 { color: #f0f0f2; }
-.dark .markdown-preview h2 { color: #f08a3c; border-color: #2a2a32; }
+.dark .markdown-preview h2 { color: #f0f0f2; border-color: #2a2a32; }
 .dark .markdown-preview h3 { color: #e2e2e6; }
 .dark .markdown-preview p { color: #cfcfd6; }
 .dark .markdown-preview ul { color: #cfcfd6; }
@@ -178,10 +276,27 @@
 .dark .bg-teal-100 { background-color: rgba(13, 148, 136, 0.2); }
 .dark .border-teal-200 { border-color: rgba(13, 148, 136, 0.3); }
 
-/* Obsidian (brand teal) tints */
-.dark .bg-obsidian-50 { background-color: rgba(6, 148, 148, 0.15); }
-.dark .hover\:bg-obsidian-50:hover { background-color: rgba(6, 148, 148, 0.18); }
-.dark .text-obsidian-700 { color: #2bb8b8; }
+/* Brand green tints */
+.dark .bg-obsidian-50 { background-color: rgba(24, 175, 124, 0.14); }
+.dark .hover\:bg-obsidian-50:hover { background-color: rgba(24, 175, 124, 0.18); }
+.dark .text-obsidian-700, .dark .text-obsidian-800, .dark .text-obsidian-600 { color: #4fc99c; }
+.dark .border-obsidian-200 { border-color: rgba(24, 175, 124, 0.35); }
+
+/* Redesign components */
+.dark .btn-primary { background-color: #18af7c; color: #01261b; }
+.dark .btn-primary:hover { background-color: #2fc28f; }
+.dark .btn-ghost { color: #cfcfd6; }
+.dark .btn-ghost:hover { background-color: #2f2f37; }
+.dark .panel { background-color: #1e1e24; border-color: #33333c; }
+.dark .subpanel, .dark .segmented { background-color: #26262c; border-color: #33333c; }
+.dark .segmented-item[aria-pressed="true"], .dark .segmented-item[aria-selected="true"] { background-color: #3a3a44; color: #f0f0f2; }
+.dark .step-number { background-color: #26262c; color: #cfcfd6; border-color: #3a3a44; }
+.dark .path-crumb { background-color: #26262c; color: #e2e2e6; border-color: #33333c; }
+.dark .dropzone { border-color: #3a3a44; }
+.dark .notice { background-color: #26262c; border-color: #33333c; }
+.dark .tag-chip { background-color: #2d2d35; color: #cfcfd6; }
+.dark .app-header { background-color: rgba(22, 22, 26, 0.92); border-color: #2a2a32; }
+.dark .nav-item[aria-current="page"] { background-color: #2d2d35; color: #f0f0f2; }
 
 /* Hover variants */
 .dark .hover\:bg-gray-50:hover { background-color: #2f2f37; }

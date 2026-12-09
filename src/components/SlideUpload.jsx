@@ -71,7 +71,7 @@ export default function SlideUpload({ slides, setSlides, settings, model }) {
     const prepared = [];
     const problems = [];
     for (const file of files) {
-      if (room <= 0) { problems.push(`${file.name} left out — the ${MAX_SLIDES}-slide limit is reached.`); continue; }
+      if (room <= 0) { problems.push(`${file.name} left out because the ${MAX_SLIDES}-slide limit is reached.`); continue; }
       try {
         if (isPdfFile(file)) {
           setRendering(`${file.name} · rendering…`);
@@ -117,25 +117,29 @@ export default function SlideUpload({ slides, setSlides, settings, model }) {
   const failed = slides.filter((slide) => slide.status === "failed");
 
   return (
-    <div className="mt-4 rounded-lg border border-gray-200 p-4 space-y-3">
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
-          <p className="text-sm font-medium text-gray-800">Slides shown in the meeting <span className="font-normal text-gray-400">(optional)</span></p>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Drop screenshots, or the whole deck exported as a PDF — every page becomes a slide. Each one is read into text by {providerLabel(resolvedModel)}
-            and becomes a source the notes can cite as [S#] — figures and product names on a slide count even when nobody read them aloud.
+    <div className="mt-6 space-y-3 border-t border-hairline pt-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="max-w-prose">
+          <p className="text-sm font-medium text-gray-900">Slides Shown in the Meeting <span className="font-normal text-gray-500">(Optional)</span></p>
+          <p className="mt-0.5 text-sm text-gray-500">
+            Add screenshots or the deck as a PDF. {providerLabel(resolvedModel)} reads each slide into text once, and the note
+            can cite it as S1, S2 and so on, including figures nobody read aloud.
           </p>
         </div>
-        {cost && <span className="text-xs text-gray-400 font-mono whitespace-nowrap">{formatCost(cost)}</span>}
+        {cost && <span className="whitespace-nowrap font-mono text-xs text-gray-500">{formatCost(cost)}</span>}
       </div>
 
       <div
+        role="button"
+        tabIndex={0}
+        aria-label="Add slide screenshots or a PDF of the deck"
         onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={(e) => { e.preventDefault(); setIsDragging(false); addFiles(e.dataTransfer.files); }}
         onClick={() => inputRef.current?.click()}
-        className={`rounded-lg border-2 border-dashed px-4 py-4 text-center cursor-pointer transition-colors ${
-          isDragging ? "border-obsidian-400 bg-obsidian-50" : "border-gray-300 hover:border-obsidian-300 hover:bg-gray-50"
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inputRef.current?.click(); } }}
+        className={`dropzone cursor-pointer px-4 py-4 text-center ${
+          isDragging ? "border-obsidian-400 bg-obsidian-50" : "hover:bg-paper-warm"
         }`}
       >
         <input
@@ -146,65 +150,63 @@ export default function SlideUpload({ slides, setSlides, settings, model }) {
           className="hidden"
           onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }}
         />
-        <p className="text-sm text-gray-600">{rendering || "Drop slide screenshots or a PDF of the deck here, or click to choose"}</p>
-        <p className="text-[11px] text-gray-400 mt-1">PNG, JPEG, WebP, PDF · pages and screenshots resized to 1600px before upload · up to {MAX_SLIDES} slides per meeting</p>
+        <p className="text-sm text-gray-700">{rendering || "Drop slide screenshots or a PDF here, or choose files"}</p>
+        <p className="mt-1 text-xs text-gray-500">PNG, JPEG, WebP or PDF. Resized to 1600&nbsp;px. Up to {MAX_SLIDES} slides per meeting.</p>
       </div>
 
-      <label className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-800">
+      <label className="flex cursor-pointer items-start gap-2.5 text-sm text-gray-600">
         <input
           type="checkbox"
           checked={allowImageUpload}
           onChange={(event) => setAllowImageUpload(event.target.checked)}
-          className="mt-0.5 h-3.5 w-3.5 rounded accent-amber-700"
+          className="mt-0.5 h-4 w-4 rounded accent-obsidian-600"
         />
         <span>
-          I reviewed and cropped these images. I understand that pixels cannot be pseudonymized and the images are sent to the selected AI as they are.
+          I reviewed and cropped these images. Images cannot be anonymized, so they are sent to the selected AI as they are.
         </span>
       </label>
 
-      {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
       {slides.length > 0 && (
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs text-gray-500">
-            <span>
-              {doneCount} of {slides.length} read{busy ? " · reading…" : ""}{failed.length ? ` · ${failed.length} failed` : ""}
+          <div className="flex items-center justify-between text-sm text-gray-500" aria-live="polite">
+            <span className="tabular-nums">
+              {doneCount} of {slides.length} read{busy ? ", reading…" : ""}{failed.length ? `, ${failed.length} failed` : ""}
             </span>
             {failed.length > 0 && !busy && (
-              <button type="button" onClick={() => readSlides(failed)} className="underline text-obsidian-700">Retry failed</button>
+              <button type="button" onClick={() => readSlides(failed)} className="link">Retry Failed Slides</button>
             )}
           </div>
-          <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {slides.map((slide, index) => (
-              <li key={slide.id} className="rounded-lg border border-gray-200 overflow-hidden bg-white">
+              <li key={slide.id} className="overflow-hidden rounded-lg border border-hairline bg-white">
                 {/* A local data URL preview; next/image has nothing to optimize here. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={slide.previewUrl} alt={`Slide ${index + 1}`} className="w-full aspect-video object-cover bg-gray-100" />
-                <div className="p-1.5 space-y-1">
+                <img src={slide.previewUrl} alt={`Slide ${index + 1}`} width={320} height={180} className="aspect-video w-full bg-paper-surface object-cover" />
+                <div className="space-y-1 p-2">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[11px] font-medium text-gray-700 truncate" title={slide.name}>S{index + 1} · {slide.name}</span>
+                    <span className="truncate text-xs font-medium text-gray-800" title={slide.name}>S{index + 1} · {slide.name}</span>
                     <span
-                      className={`text-[10px] rounded-full px-1.5 border ${
-                        slide.status === "done" ? "text-green-700 bg-green-50 border-green-200"
-                          : slide.status === "failed" ? "text-red-700 bg-red-50 border-red-200"
-                          : "text-gray-500 bg-gray-50 border-gray-200"
+                      className={`flex-shrink-0 text-xs ${
+                        slide.status === "done" ? "text-obsidian-700" : slide.status === "failed" ? "text-red-700" : "text-gray-500"
                       }`}
                       title={slide.error || (slide.status === "done" ? `${slide.text.length} characters read` : "")}
                     >
-                      {slide.status === "reading" ? "reading…" : slide.status}
+                      {slide.status === "reading" ? "Reading…" : slide.status === "done" ? "Read" : slide.status === "failed" ? "Failed" : slide.status}
                     </span>
                   </div>
                   {slide.status === "done" && (
                     <details>
-                      <summary className="cursor-pointer text-[10px] text-gray-500">What was read</summary>
-                      <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap text-[10px] leading-snug text-gray-700">{slide.text}</pre>
+                      <summary className="cursor-pointer text-xs text-gray-500">What Was Read</summary>
+                      <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap text-xs leading-snug text-gray-700">{slide.text}</pre>
                     </details>
                   )}
-                  {slide.status === "failed" && <p className="text-[10px] text-red-700">{slide.error}</p>}
-                  <div className="flex items-center gap-2 text-[10px] text-gray-400">
-                    <button type="button" onClick={() => move(slide.id, -1)} disabled={index === 0} className="hover:text-gray-700 disabled:opacity-30" title="Move earlier">←</button>
-                    <button type="button" onClick={() => move(slide.id, 1)} disabled={index === slides.length - 1} className="hover:text-gray-700 disabled:opacity-30" title="Move later">→</button>
-                    <button type="button" onClick={() => remove(slide.id)} className="ml-auto text-red-400 hover:text-red-600">remove</button>
+                  {slide.status === "failed" && <p className="text-xs text-red-700">{slide.error}</p>}
+                  <div className="flex items-center gap-1 text-xs text-gray-500">
+                    <button type="button" onClick={() => move(slide.id, -1)} disabled={index === 0} className="btn-ghost px-1.5 text-xs" aria-label={`Move slide ${index + 1} earlier`}>Earlier</button>
+                    <button type="button" onClick={() => move(slide.id, 1)} disabled={index === slides.length - 1} className="btn-ghost px-1.5 text-xs" aria-label={`Move slide ${index + 1} later`}>Later</button>
+                    <button type="button" onClick={() => remove(slide.id)} className="btn-ghost ml-auto px-1.5 text-xs text-red-700 hover:text-red-800">Remove</button>
                   </div>
                 </div>
               </li>

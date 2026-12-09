@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { parseSpeakerTurns, buildLabeledTranscript, mergeUp } from "@/lib/speakers";
 
+// Speakers are told apart by a small colored dot, not by colored pills.
 const PALETTE = [
-  "bg-obsidian-50 text-obsidian-700 border-obsidian-200",
-  "bg-amber-50 text-amber-700 border-amber-200",
-  "bg-blue-50 text-blue-700 border-blue-200",
-  "bg-rose-50 text-rose-700 border-rose-200",
-  "bg-green-50 text-green-700 border-green-200",
-  "bg-purple-50 text-purple-700 border-purple-200",
+  "bg-obsidian-400",
+  "bg-amber-400",
+  "bg-sky-400",
+  "bg-rose-400",
+  "bg-violet-400",
+  "bg-gray-400",
 ];
 
 export default function SpeakerReview({ rawText, onConfirm, onSkip }) {
@@ -36,18 +37,17 @@ export default function SpeakerReview({ rawText, onConfirm, onSkip }) {
   }
 
   return (
-    <div className="card p-6">
+    <section className="panel p-6 sm:p-8" aria-labelledby="speaker-review-heading">
       <div className="flex items-start justify-between mb-4">
         <div>
-          <h3 className="text-base font-semibold text-gray-900">Speaker Review</h3>
+          <h2 id="speaker-review-heading" className="text-base font-semibold text-gray-900">Speaker Review</h2>
           <p className="text-sm text-gray-500 mt-0.5">
-            Claude inferred {uniqueLabels.length} speaker{uniqueLabels.length !== 1 ? "s" : ""} from conversational
-            patterns — this is a best-effort guess, not real diarization. Rename speakers to real names and fix any
-            wrong turn breaks below, then confirm.
+            Claude suggested {uniqueLabels.length} speaker{uniqueLabels.length !== 1 ? "s" : ""} from the flow of the conversation.
+            This is a best guess, not voice recognition. Rename speakers and fix any wrong breaks, then apply.
           </p>
         </div>
-        <button onClick={onSkip} className="text-xs text-gray-400 hover:text-gray-600 whitespace-nowrap ml-4">
-          Skip — use original transcript
+        <button type="button" onClick={onSkip} className="btn-ghost ml-4 whitespace-nowrap text-xs">
+          Skip and Keep Original
         </button>
       </div>
 
@@ -55,14 +55,15 @@ export default function SpeakerReview({ rawText, onConfirm, onSkip }) {
         <div className="mb-4 flex flex-wrap gap-3">
           {uniqueLabels.map((label) => (
             <div key={label} className="flex items-center gap-1.5">
-              <span className={`text-xs font-medium px-2 py-0.5 rounded-full border ${colorFor(label)}`}>{label}</span>
-              <span className="text-gray-300">→</span>
+              <span className="flex items-center gap-1.5 text-sm text-gray-700"><span className={`h-2 w-2 rounded-full ${colorFor(label)}`} aria-hidden="true" />{label}</span>
+              <span className="text-gray-400" aria-hidden="true">→</span>
               <input
                 type="text"
                 value={names[label] || label}
                 onChange={(e) => setNames((prev) => ({ ...prev, [label]: e.target.value }))}
-                placeholder="Real name (optional)"
-                className="text-xs px-2 py-1 rounded border border-gray-200 w-32 focus:outline-none focus:border-obsidian-400"
+                placeholder="Real name…"
+                aria-label={`Real name for ${label}`}
+                className="input w-36 py-1 text-sm"
               />
             </div>
           ))}
@@ -77,33 +78,32 @@ export default function SpeakerReview({ rawText, onConfirm, onSkip }) {
                 <button
                   onClick={() => handleMergeUp(i)}
                   title="Merge with the turn above (fixes a wrong break)"
-                  className="text-[10px] text-gray-300 hover:text-obsidian-600 px-2"
+                  className="btn-ghost px-2 py-0.5 text-xs text-gray-500"
                 >
-                  ⌃ merge up
+                  Merge With Turn Above
                 </button>
               </div>
             )}
-            <div className="flex gap-2 items-start p-2 rounded-lg border border-gray-100 bg-white">
-              <span className={`flex-shrink-0 mt-1 text-xs font-medium px-2 py-0.5 rounded-full border ${colorFor(turn.label)}`}>
+            <div className="flex items-start gap-2 rounded-lg border border-hairline bg-white p-2 focus-within:ring-2 focus-within:ring-obsidian-400">
+              <span className="mt-1 flex w-28 flex-shrink-0 items-center gap-1.5 truncate text-xs font-medium text-gray-700">
+                <span className={`h-2 w-2 flex-shrink-0 rounded-full ${colorFor(turn.label)}`} aria-hidden="true" />
                 {names[turn.label] || turn.label}
               </span>
               <textarea
                 value={turn.text}
                 onChange={(e) => updateTurnText(i, e.target.value)}
                 rows={Math.min(6, Math.max(1, Math.ceil(turn.text.length / 80)))}
-                className="flex-1 text-xs leading-relaxed border-0 focus:outline-none resize-y bg-transparent"
+                aria-label={`Turn ${i + 1} text`}
+                className="flex-1 resize-y border-0 bg-transparent text-sm leading-relaxed focus:outline-none"
               />
             </div>
           </div>
         ))}
       </div>
 
-      <button onClick={handleConfirm} className="btn-primary w-full py-3 text-base">
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-        </svg>
-        Apply speaker labels to transcript
+      <button type="button" onClick={handleConfirm} className="btn-primary h-11 w-full text-base">
+        Apply Speaker Labels
       </button>
-    </div>
+    </section>
   );
 }

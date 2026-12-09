@@ -11,7 +11,7 @@ export default function RememberedPrivacyNote({ remembered }) {
   if (!anonymized && !ignored) return null;
 
   return (
-    <p className="text-xs text-gray-500 px-1" data-testid="remembered-note">
+    <p className="px-1 text-sm text-gray-500" data-testid="remembered-note">
       Privacy:{" "}
       {[
         anonymized ? `${plural(anonymized, "remembered term")} anonymized automatically` : null,

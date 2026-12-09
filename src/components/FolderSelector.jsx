@@ -1,16 +1,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { StepBadge } from "@/components/MeetingDetails";
+import { StepHeader } from "@/components/MeetingDetails";
+import { AlertIcon, CheckIcon, FolderIcon, PathCrumbs, SearchIcon, Spinner, VaultIcon } from "@/components/icons";
 import { apiFetch, approveLocalPaths } from "@/lib/apiClient";
 
 const folderCache = new Map();
 
-export default function FolderSelector({ vaultPath, selectedFolder, onSelect, onSettingsClick, stepNumber = 3, title = "Destination Folder", description = "Pick where to save the note in your vault" }) {
+export default function FolderSelector({ vaultPath, selectedFolder, onSelect, onSettingsClick, stepNumber = 3, title = "Destination Folder", description = "Choose the vault folder for this note", selectedLabel = "Selected Folder" }) {
   const [folders, setFolders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
+  // Bumped by Try Again to reload the folder list after an error.
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!vaultPath) {
@@ -47,118 +50,122 @@ export default function FolderSelector({ vaultPath, selectedFolder, onSelect, on
     return () => {
       canceled = true;
     };
-  }, [vaultPath]);
+  }, [vaultPath, reloadKey]);
+
+  function retry() {
+    folderCache.delete(vaultPath);
+    setReloadKey((key) => key + 1);
+  }
 
   const filteredFolders = folders.filter((f) =>
     f.path.toLowerCase().includes(search.toLowerCase()) ||
     f.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const selectedFolderObj = folders.find((f) => f.path === selectedFolder);
+  const searching = search.trim().length > 0;
+  const headingId = `folder-step-${stepNumber}`;
 
   return (
-    <div className="card p-6">
-      <div className="flex items-center justify-between mb-5">
-        <div className="flex items-center gap-3">
-          <StepBadge n={stepNumber} />
-          <div>
-            <h2 className="text-base font-semibold text-gray-900">{title}</h2>
-            <p className="text-xs text-gray-500">{description}</p>
-          </div>
-        </div>
-
-        {selectedFolderObj && (
-          <div className="hidden sm:flex items-center gap-2 text-sm bg-obsidian-50 text-obsidian-700 rounded-lg px-3 py-1.5 border border-obsidian-200">
-            <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-            </svg>
-            <span className="font-medium max-w-xs truncate text-xs">
-              {selectedFolderObj.path || "(Vault root)"}
-            </span>
-            <svg className="w-4 h-4 text-obsidian-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-        )}
-      </div>
+    <section className="panel p-6 sm:p-8" aria-labelledby={headingId}>
+      <StepHeader n={stepNumber} id={headingId} title={title} description={description} />
 
       {!vaultPath ? (
-        <div className="flex items-center justify-between gap-4 bg-amber-50 rounded-lg p-4 border border-amber-200">
-          <div className="flex items-center gap-3 text-sm text-amber-800">
-            <svg className="w-5 h-5 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            Configure your vault path in Settings first to browse folders.
+        <div className="notice flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <VaultIcon className="mt-0.5 h-4 w-4 text-gray-500" />
+            <div>
+              <p className="font-medium text-gray-900">Connect Your Vault First</p>
+              <p className="text-gray-600">Add your Obsidian vault path in Settings to see its folders here.</p>
+            </div>
           </div>
           {onSettingsClick && (
-            <button onClick={onSettingsClick} className="btn-secondary text-xs whitespace-nowrap">
+            <button type="button" onClick={onSettingsClick} className="btn-secondary whitespace-nowrap">
               Open Settings
             </button>
           )}
         </div>
       ) : loading ? (
-        <div className="flex items-center gap-2 text-sm text-gray-500 py-4">
-          <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
-          Loading vault folders...
+        <div className="flex items-center gap-2 py-6 text-sm text-gray-500" role="status">
+          <Spinner className="h-4 w-4" />
+          Loading vault folders…
         </div>
       ) : error ? (
-        <div className="text-sm text-red-600 bg-red-50 rounded-lg p-3 border border-red-200">
-          {error}
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm">
+          <div className="flex items-start gap-2.5">
+            <AlertIcon className="mt-0.5 h-4 w-4 text-red-600" />
+            <div className="min-w-0 flex-1">
+              <p className="font-medium text-red-900">Couldn’t Load Your Vault Folders</p>
+              <p className="mt-0.5 break-words text-red-800">{error}</p>
+              <p className="mt-1 text-red-800">Check that the vault path in Settings is correct and the folder is reachable, then try again.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" onClick={retry} className="btn-secondary">Try Again</button>
+                {onSettingsClick && <button type="button" onClick={onSettingsClick} className="btn-secondary">Open Settings</button>}
+              </div>
+            </div>
+          </div>
         </div>
       ) : (
         <div className="space-y-3">
-          <input
-            type="text"
-            className="input"
-            placeholder="Search folders..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-paper-surface px-3 py-2.5" aria-live="polite">
+            <span className="text-sm text-gray-600">{selectedLabel}</span>
+            <PathCrumbs path={selectedFolder} className="bg-white" />
+          </div>
 
-          <div className="border border-gray-200 rounded-lg divide-y divide-gray-100 overflow-hidden">
+          <div className="relative">
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <input
+              type="search"
+              name="folderSearch"
+              aria-label="Search folders"
+              autoComplete="off"
+              className="input pl-9"
+              placeholder="Search folders…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          <div className="overflow-hidden rounded-lg border border-hairline">
             {filteredFolders.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-gray-500 text-center">No folders found</p>
+              <p className="px-4 py-6 text-center text-sm text-gray-500">No folders match “{search}”. Try a shorter search.</p>
             ) : (
-              <div className="max-h-72 overflow-y-auto">
-                {filteredFolders.map((folder) => (
-                  <button
-                    key={folder.path}
-                    onClick={() => onSelect(folder.path)}
-                    className={`w-full text-left py-2.5 text-sm transition-colors hover:bg-gray-50 flex items-center gap-2 ${
-                      selectedFolder === folder.path
-                        ? "bg-obsidian-50 text-obsidian-700 font-medium"
-                        : "text-gray-700"
-                    }`}
-                    style={{ paddingLeft: `${Math.max((folder.depth + 1) * 16 + 12, 16)}px`, paddingRight: "12px" }}
-                  >
-                    <svg
-                      className={`w-4 h-4 flex-shrink-0 ${selectedFolder === folder.path ? "text-obsidian-500" : "text-gray-400"}`}
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-                    </svg>
-                    <span className="truncate">{folder.path || folder.name}</span>
-                    {selectedFolder === folder.path && (
-                      <svg className="w-4 h-4 ml-auto flex-shrink-0 text-obsidian-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                    )}
-                  </button>
-                ))}
-              </div>
+              <ul className="max-h-80 overflow-y-auto py-1" aria-label="Vault folders">
+                {filteredFolders.map((folder) => {
+                  const selected = selectedFolder === folder.path;
+                  const isRoot = !folder.path;
+                  const parent = folder.path.includes("/") ? folder.path.slice(0, folder.path.lastIndexOf("/")) : "";
+                  const indent = searching ? 0 : Math.max(folder.depth + 1, 0);
+                  return (
+                    <li key={folder.path}>
+                      <button
+                        type="button"
+                        onClick={() => onSelect(folder.path)}
+                        aria-label={isRoot ? "Vault root" : folder.path}
+                        aria-pressed={selected}
+                        className={`flex w-full min-w-0 items-center gap-2 py-2 pr-3 text-left text-sm transition-colors duration-150 ${
+                          selected ? "bg-obsidian-50 text-gray-900" : "text-gray-700 hover:bg-paper-warm"
+                        }`}
+                        style={{ paddingLeft: `${12 + indent * 20}px` }}
+                      >
+                        {isRoot
+                          ? <VaultIcon className={`h-4 w-4 ${selected ? "text-obsidian-700" : "text-gray-400"}`} />
+                          : <FolderIcon className={`h-4 w-4 ${selected ? "text-obsidian-700" : "text-gray-400"}`} />}
+                        <span className={`truncate ${selected ? "font-medium" : ""}`}>{isRoot ? "Vault Root" : folder.name}</span>
+                        {searching && parent && <span className="truncate text-xs text-gray-500">{parent}</span>}
+                        {selected && <CheckIcon className="ml-auto h-4 w-4 text-obsidian-700" />}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </div>
 
           {!selectedFolder && (
-            <p className="text-xs text-gray-400">No folder selected — note will save to vault root.</p>
+            <p className="text-sm text-gray-500">Notes save to the top of the vault until you choose a folder.</p>
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

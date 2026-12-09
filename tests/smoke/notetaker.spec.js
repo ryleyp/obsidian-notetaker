@@ -20,11 +20,12 @@ test("approves a local vault and reaches the ready-to-generate workflow", async 
   await expect(page.getByRole("button", { name: "Customers", exact: true })).toBeVisible();
 
   await page.getByPlaceholder("e.g. 2026-06-05 - Acme Kickoff").fill("2026-05-12 - Cardinal SystemLink Sync");
-  await page.getByPlaceholder("Paste your meeting transcript here...").fill(
+  await page.getByRole("tab", { name: "Paste Text" }).click();
+  await page.getByPlaceholder("Paste the meeting transcript here…").fill(
     "Cardinal confirmed SystemLink deployment is now approved. Older IT blockers are resolved."
   );
-  await page.getByRole("button", { name: "+ Add second transcript from the same meeting" }).click();
-  await page.getByPlaceholder("Paste a second transcript from the same meeting...").fill(
+  await page.getByRole("button", { name: "Add Second Transcript" }).click();
+  await page.getByPlaceholder("Paste the second transcript here…").fill(
     "The longer recording also captured Priya agreeing to send the license list by Friday."
   );
   await page.getByRole("checkbox", { name: /Also generate a follow-up email/ }).check();

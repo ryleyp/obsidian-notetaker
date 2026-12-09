@@ -20,74 +20,86 @@ export default function MeetingDetails({ meetingTitle, setMeetingTitle, meetingC
     appendToRawNotes(`- ${time} - `);
   }
 
+  const wordCount = meetingContext.trim() ? meetingContext.trim().split(/\s+/).length : 0;
+
   return (
-    <div className="card p-6">
-      <div className="flex items-center gap-3 mb-5">
-        <StepBadge n={1} />
+    <section className="panel p-6 sm:p-8" aria-labelledby="step-details">
+      <StepHeader n={1} id="step-details" title="Meeting Details" description="Name the note. Start the title with the meeting date." />
+
+      <div className="space-y-6">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Meeting Details</h2>
-          <p className="text-xs text-gray-500">Give your notes a title (include the date in the title)</p>
+          <label htmlFor="meeting-title" className="label">Meeting Title</label>
+          <input
+            id="meeting-title"
+            name="meetingTitle"
+            type="text"
+            autoComplete="off"
+            className="input"
+            placeholder="e.g. 2026-06-05 - Acme Kickoff…"
+            value={meetingTitle}
+            onChange={(e) => setMeetingTitle(e.target.value)}
+          />
+          {meetingTitle && (
+            <p className="mt-2 flex min-w-0 items-center gap-1.5 text-sm text-gray-500">
+              <span className="flex-shrink-0">File name</span>
+              <span className="truncate font-mono text-xs text-gray-700">{meetingTitle}.md</span>
+            </p>
+          )}
         </div>
-      </div>
 
-      <div>
-        <label className="label">Meeting Title</label>
-        <input
-          type="text"
-          className="input"
-          placeholder="e.g. 2026-06-05 - Acme Kickoff"
-          value={meetingTitle}
-          onChange={(e) => setMeetingTitle(e.target.value)}
-          autoFocus
-        />
-        {meetingTitle && (
-          <p className="mt-2 text-xs text-gray-400">
-            Generated notes will be saved as{" "}
-            <span className="font-mono bg-gray-100 px-1.5 py-0.5 rounded text-gray-600">
-              {meetingTitle}.md
-            </span>
-          </p>
-        )}
-      </div>
-
-      <div className="mt-4">
-        <div className="flex items-center justify-between gap-3 mb-2">
-          <label className="label mb-0">Raw Notes &amp; Context <span className="font-normal text-gray-400">(optional)</span></label>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={insertBullet} className="btn-secondary text-xs px-2.5 py-1.5">Bullet</button>
-            <button type="button" onClick={insertTimestamp} className="btn-secondary text-xs px-2.5 py-1.5">Timestamp</button>
-            {meetingContext && (
-              <button
-                type="button"
-                onClick={() => setMeetingContext("")}
-                className="text-xs text-gray-500 hover:text-red-600"
-              >
-                Clear
-              </button>
-            )}
+        <div>
+          <div className="mb-1.5 flex items-end justify-between gap-3">
+            <label htmlFor="meeting-context" className="label mb-0">
+              Your Notes and Context <span className="font-normal text-gray-500">(Optional)</span>
+            </label>
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={insertBullet} className="btn-ghost text-xs">Bullet</button>
+              <button type="button" onClick={insertTimestamp} className="btn-ghost text-xs">Timestamp</button>
+              {meetingContext && (
+                <button type="button" onClick={() => setMeetingContext("")} className="btn-ghost text-xs">Clear</button>
+              )}
+            </div>
+          </div>
+          <textarea
+            id="meeting-context"
+            name="meetingContext"
+            ref={rawNotesRef}
+            className="input resize-y text-sm leading-relaxed"
+            rows={5}
+            placeholder={"e.g. Quarterly sync with Dana (Acme EA admin) and Jordan.\nWho led: Jordan (FAE) ran the demo; I observed. Saying who led decides which action items are yours.\nMy notes: Dana wants the SL Pro rollout confirmed before August…"}
+            value={meetingContext}
+            onChange={(e) => setMeetingContext(e.target.value)}
+          />
+          <div className="mt-2 flex items-center justify-between gap-3 text-xs text-gray-500">
+            <span className="tabular-nums">{wordCount.toLocaleString()} words</span>
+            <span>Cited in the note as N1, N2 and so on</span>
           </div>
         </div>
-        <textarea
-          ref={rawNotesRef}
-          className="input resize-y text-xs leading-relaxed"
-          rows={7}
-          placeholder={"e.g. Quarterly sync with Dana (Acme EA admin) and Jordan. Follow-up to the June SystemLink migration briefing.\nWho led: Jordan (FAE) ran the demo; I only observed. (Say who led and your role — it decides which action items are yours.)\nMy notes: Dana wants SL Pro rollout confirmed before August; sounded frustrated about Data Bridge re-ingestion."}
-          value={meetingContext}
-          onChange={(e) => setMeetingContext(e.target.value)}
-        />
-        <div className="mt-2 flex items-center justify-between text-xs text-gray-400">
-          <span>{meetingContext.trim() ? meetingContext.trim().split(/\s+/).length.toLocaleString() : 0} words</span>
-          <span>Used as source IDs N1, N2, ... when notes are generated</span>
-        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
+// Step number in a quiet outlined circle. Kept as a named export because
+// other screens import it.
 export function StepBadge({ n }) {
+  return <span className="step-number" aria-hidden="true">{n}</span>;
+}
+
+export function StepHeader({ n, id, title, description, aside }) {
   return (
-    <span className="flex-shrink-0 w-7 h-7 rounded-full bg-obsidian-600 text-white text-sm font-bold flex items-center justify-center">
-      {n}
-    </span>
+    <div className="mb-6 flex items-start justify-between gap-4">
+      <div className="flex min-w-0 items-start gap-3">
+        {n != null && <span className="mt-0.5"><StepBadge n={n} /></span>}
+        <div className="min-w-0">
+          <h2 id={id} className="text-base font-semibold text-gray-900">
+            {n != null && <span className="sr-only">Step {n}: </span>}
+            {title}
+          </h2>
+          {description && <p className="mt-0.5 text-sm text-gray-500">{description}</p>}
+        </div>
+      </div>
+      {aside}
+    </div>
   );
 }

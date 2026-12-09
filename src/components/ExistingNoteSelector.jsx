@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/apiClient";
 import { findExactMeetingNote } from "@/lib/transcriptFiles";
+import { CheckIcon, SearchIcon, Spinner } from "@/components/icons";
 
 function isRollupOrMapping(note) {
   const name = String(note?.filename || "").toLowerCase();
@@ -84,78 +85,81 @@ export default function ExistingNoteSelector({
   const wasExactMatch = selectedNote && findExactMeetingNote([selectedNote], meetingTitle);
 
   return (
-    <div className="card p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-base font-semibold text-gray-900">Save behavior</h2>
-          <p className="text-xs text-gray-500 mt-1">
-            Create a new note, or migrate an old meeting note to the current format.
+    <section className="subpanel px-5 py-4" aria-labelledby="save-mode-heading">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 id="save-mode-heading" className="text-sm font-medium text-gray-900">New or Existing Note</h2>
+          <p className="mt-0.5 text-sm text-gray-500">
+            Create a new note, or rebuild an older meeting note in the current format.
           </p>
         </div>
-        <div className="flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
-          <button
-            type="button"
-            onClick={() => setMode(false)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md ${!updateMode ? "bg-white text-obsidian-700 shadow-sm" : "text-gray-500"}`}
-          >
-            New note
+        <div className="segmented" role="group" aria-label="Save mode">
+          <button type="button" onClick={() => setMode(false)} aria-pressed={!updateMode} className="segmented-item">
+            New Note
           </button>
-          <button
-            type="button"
-            onClick={() => setMode(true)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md ${updateMode ? "bg-white text-obsidian-700 shadow-sm" : "text-gray-500"}`}
-          >
-            Update existing
+          <button type="button" onClick={() => setMode(true)} aria-pressed={!!updateMode} className="segmented-item">
+            Update Existing
           </button>
         </div>
       </div>
 
       {updateMode && (
         <div className="mt-4 space-y-3">
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            The selected note will be used as a secondary source, backed up, then replaced only after you review and save the regenerated note.
+          <p className="notice">
+            The note you pick is used as a second source and backed up. It is only replaced after you review and save the new version.
+          </p>
+          <div className="relative">
+            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <input
+              type="search"
+              name="noteSearch"
+              aria-label="Search notes in this folder"
+              autoComplete="off"
+              className="input pl-9"
+              placeholder="Search notes in this folder…"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
           </div>
-          <input
-            type="search"
-            className="input"
-            placeholder="Search notes in this folder..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
 
           {loading ? (
-            <p className="text-sm text-gray-500">Loading existing notes...</p>
+            <p className="flex items-center gap-2 text-sm text-gray-500" role="status"><Spinner /> Loading notes…</p>
           ) : error ? (
-            <p className="text-sm text-red-600">{error}</p>
+            <p role="alert" className="text-sm text-red-700">Couldn’t load notes from this folder: {error}. Check the folder still exists, or choose another folder above.</p>
           ) : filtered.length === 0 ? (
-            <p className="text-sm text-gray-500">No meeting notes found in this folder.</p>
+            <p className="text-sm text-gray-500">{search ? `No notes match “${search}”.` : "This folder has no meeting notes yet. Choose another folder, or switch to New Note."}</p>
           ) : (
-            <div className="max-h-56 overflow-y-auto rounded-lg border border-gray-200 divide-y divide-gray-100">
+            <ul className="max-h-56 divide-y divide-hairline overflow-y-auto rounded-lg border border-hairline">
               {filtered.map((note) => {
                 const selected = selectedNote?.relativePath === note.relativePath;
                 return (
-                  <button
-                    type="button"
-                    key={note.relativePath}
-                    onClick={() => onSelect(note)}
-                    className={`w-full px-3 py-2.5 text-left text-sm ${selected ? "bg-obsidian-50 text-obsidian-700 font-medium" : "bg-white text-gray-700 hover:bg-gray-50"}`}
-                  >
-                    <span className="block truncate">{note.filename}</span>
-                    {note.date && <span className="block mt-0.5 text-xs text-gray-400">{note.date}</span>}
-                  </button>
+                  <li key={note.relativePath}>
+                    <button
+                      type="button"
+                      onClick={() => onSelect(note)}
+                      aria-pressed={selected}
+                      className={`flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm transition-colors duration-150 ${selected ? "bg-obsidian-50 text-gray-900" : "bg-white text-gray-700 hover:bg-paper-warm"}`}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className={`block truncate ${selected ? "font-medium" : ""}`}>{note.filename}</span>
+                        {note.date && <span className="mt-0.5 block text-xs text-gray-500 tabular-nums">{note.date}</span>}
+                      </span>
+                      {selected && <CheckIcon className="h-4 w-4 text-obsidian-700" />}
+                    </button>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
 
           {selectedNote && (
-            <div className="text-xs text-green-700 space-y-1">
-              {wasExactMatch && <p>Exact filename match found — update mode selected automatically.</p>}
-              <p>Updating <code className="font-mono bg-green-50 px-1 rounded">{selectedNote.relativePath}</code></p>
+            <div className="space-y-1 text-sm text-gray-600">
+              {wasExactMatch && <p>A note with this exact title already exists, so Update Existing was selected for you.</p>}
+              <p className="flex min-w-0 items-center gap-1.5">Updating <span className="truncate font-mono text-xs text-gray-800">{selectedNote.relativePath}</span></p>
             </div>
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }
